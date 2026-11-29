@@ -13,9 +13,10 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import BrainCallClient, BrainCallError
+from .api import BrainCallAuthError, BrainCallClient, BrainCallError
 from .const import (
     DOMAIN,
     EVENT_MESSAGES,
@@ -42,6 +43,8 @@ class TasksCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
     async def _async_update_data(self) -> list[dict[str, Any]]:
         try:
             return await self.client.async_tasks()
+        except BrainCallAuthError as err:  # a new token in Brain Call: Home Assistant asks for it (reauth) at once
+            raise ConfigEntryAuthFailed(str(err)) from err
         except BrainCallError as err:
             raise UpdateFailed(str(err)) from err
 
@@ -170,6 +173,8 @@ class MessagesCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def _async_update_data(self) -> dict[str, Any]:
         try:
             return await self.client.async_messages()
+        except BrainCallAuthError as err:  # a new token in Brain Call: Home Assistant asks for it (reauth) at once
+            raise ConfigEntryAuthFailed(str(err)) from err
         except BrainCallError as err:
             raise UpdateFailed(str(err)) from err
 

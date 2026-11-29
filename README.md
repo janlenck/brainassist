@@ -4,6 +4,9 @@
 
 **[Brain Call](https://github.com/janlenck/braincall) as the conversation agent of Home Assistant's own assistant.**
 
+> **Brain Assist 1.0.0:** the first final version, and now in the default catalog of the Home Assistant
+> Marketplace (HACS): search for *Brain Assist* or use the button under [Installation](#installation).
+
 Brain Call is a voice agent built on Claude that answers the phone and can read and control Home Assistant.
 Brain Assist brings the same brain into Assist: the chat in the app and on dashboards, and voice devices. Phone
 and Assist then share one assistant, one set of tools and one list of who may do what.
@@ -39,11 +42,13 @@ access rules, the memory. Speech recognition and voice stay with Home Assistant.
 
 ### Brain Assist
 
-1. Settings → Marketplace: search for *Brain Assist* and install it.
-2. Restart Home Assistant.
+Brain Assist is in the default catalog of the Home Assistant Marketplace (HACS).
 
-Not listed yet? Add it as a custom repository first: Settings → Marketplace → ⋮ → Custom repositories:
-`https://github.com/janlenck/brainassist`, type *Integration* (needs a GitHub connection in the Marketplace).
+[![Open your Home Assistant instance and open Brain Assist in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=janlenck&repository=brainassist&category=integration)
+
+1. Click the button above, or Settings → Marketplace: search for *Brain Assist*.
+2. Install it and restart Home Assistant.
+
 By hand: copy `custom_components/brainassist` into `custom_components` of your configuration folder and restart.
 
 ### Brain Call
@@ -92,6 +97,8 @@ The names follow the language of the Home Assistant interface.
      app on the same system: `http://127.0.0.1:8099`. The token is in `api-token.txt` in the folder of the app
      (`/app_configs/98055a04_braincall`, Samba or File editor), or it is the one you set as *API token* in Brain
      Call. This is the only way for Brain Call on another computer and for apps older than 1.13.0.
+
+     [![Open your Home Assistant instance and start setting up Brain Assist.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=brainassist)
 3. **Voice assistants:** set them up as below.
 
 ### Recommended setup: two assistants

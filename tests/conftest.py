@@ -3,6 +3,7 @@
 from collections.abc import AsyncIterator
 from typing import Any
 
+from homeassistant.config_entries import SOURCE_REAUTH
 from homeassistant.const import CONF_TOKEN, CONF_URL
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
@@ -162,6 +163,13 @@ async def loaded(hass: HomeAssistant, entry: MockConfigEntry, brain_call) -> Moc
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     return entry
+
+
+def reauth_flows(hass: HomeAssistant) -> list[dict[str, Any]]:
+    """The reauth flows of Brain Assist in progress."""
+    return [
+        f for f in hass.config_entries.flow.async_progress_by_handler(DOMAIN) if f["context"]["source"] == SOURCE_REAUTH
+    ]
 
 
 def answer(*texts: str, continue_conversation: bool = False) -> list[dict[str, Any]]:
