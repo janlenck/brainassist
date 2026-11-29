@@ -4,6 +4,9 @@
 
 **[Brain Call](https://github.com/janlenck/braincall) as the conversation agent of Home Assistant's own assistant.**
 
+> **Brain Assist 1.0.0:** the first final version, and now in the default catalog of the Home Assistant
+> Marketplace (HACS): search for *Brain Assist* or use the button under [Installation](#installation).
+
 Brain Call is a voice agent built on Claude that answers the phone and can read and control Home Assistant.
 Brain Assist brings the same brain into Assist: the chat in the app and on dashboards, and voice devices. Phone
 and Assist then share one assistant, one set of tools and one list of who may do what.
