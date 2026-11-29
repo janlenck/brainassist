@@ -10,10 +10,10 @@ from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
-from custom_components.brainassist.api import BrainCallConnectionError
+from custom_components.brainassist.api import BrainCallAuthError, BrainCallConnectionError
 from custom_components.brainassist.coordinator import UPDATE_INTERVAL
 
-from .conftest import INFO
+from .conftest import INFO, reauth_flows
 
 LIST = "todo.brain_assist_messages"
 OPEN = "sensor.brain_assist_open_messages"
@@ -162,6 +162,19 @@ async def test_unreadable_messages_make_the_entities_unavailable(
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert hass.states.get(LIST).state == "unavailable" and hass.states.get(OPEN).state == "unavailable"
+
+
+async def test_a_refused_token_asks_for_a_new_one_at_once(
+    hass: HomeAssistant, with_messages, brain_call, freezer: FrozenDateTimeFactory
+) -> None:
+    """A new token in Brain Call: the reauth flow starts with the next poll, not only at the next conversation."""
+    assert reauth_flows(hass) == []
+    brain_call.messages = BrainCallAuthError("refused")
+    freezer.tick(UPDATE_INTERVAL)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(reauth_flows(hass)) == 1
+    assert hass.states.get(LIST).state == "unavailable"
 
 
 async def test_the_entities_belong_to_the_device(hass: HomeAssistant, with_messages) -> None:

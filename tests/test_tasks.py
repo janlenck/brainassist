@@ -2,17 +2,19 @@
 
 from dataclasses import replace
 
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.todo import DOMAIN as TODO_DOMAIN
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError, Unauthorized
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser
+from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser, async_fire_time_changed
 import voluptuous as vol
 
-from custom_components.brainassist.api import BrainCallConnectionError, BrainCallRefusedError
+from custom_components.brainassist.api import BrainCallAuthError, BrainCallConnectionError, BrainCallRefusedError
 from custom_components.brainassist.const import DOMAIN
+from custom_components.brainassist.coordinator import UPDATE_INTERVAL
 
-from .conftest import INFO
+from .conftest import INFO, reauth_flows
 
 LIST = "todo.brain_assist_planned_calls"
 TASKS = [
@@ -190,6 +192,19 @@ async def test_a_list_that_cannot_be_read_leaves_the_agents_working(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert hass.states.get("conversation.brain_assist_text") is not None
+    assert hass.states.get(LIST).state == "unavailable"
+
+
+async def test_a_refused_token_asks_for_a_new_one_at_once(
+    hass: HomeAssistant, with_tasks, brain_call, freezer: FrozenDateTimeFactory
+) -> None:
+    """A new token in Brain Call: the reauth flow starts with the next poll, not only at the next conversation."""
+    assert reauth_flows(hass) == []
+    brain_call.tasks = BrainCallAuthError("refused")
+    freezer.tick(UPDATE_INTERVAL)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(reauth_flows(hass)) == 1
     assert hass.states.get(LIST).state == "unavailable"
 
 
